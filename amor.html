@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti, con amor</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Georgia, serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── PÁGINA 1 ── */
+  #page1 {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #f8e1e7 0%, #fde8c8 30%, #fce4d6 55%, #f7d6e0 75%, #e8d5f5 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 20px;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  /* Partículas flotantes de fondo */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.18;
+    animation: float-particle linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes float-particle {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.18; }
+    90%  { opacity: 0.18; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Carta */
+  .card {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    border: 1.5px solid rgba(210,130,150,0.3);
+    padding: 32px 36px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(200,100,130,0.15);
+    text-align: center;
+    position: relative;
+  }
+
+  .card::before {
+    content: "✦";
+    position: absolute;
+    top: -14px; left: 50%; transform: translateX(-50%);
+    background: #f9e4ec;
+    color: #c96b8a;
+    font-size: 22px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px rgba(200,100,130,0.2);
+  }
+
+  .card-title {
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: #a8405f;
+    margin-bottom: 16px;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+
+  .card-body {
+    font-size: clamp(0.88rem, 2.5vw, 1.02rem);
+    color: #5a3545;
+    line-height: 1.85;
+  }
+
+  .card-body span.heart {
+    color: #d9546e;
+  }
+
+  .card-signature {
+    margin-top: 18px;
+    font-size: 0.9rem;
+    color: #b06080;
+    font-style: italic;
+  }
+
+  /* Botón Chocolate */
+  .choco-btn {
+    position: relative;
+    cursor: pointer;
+    border: none;
+    background: none;
+    outline: none;
+    animation: pulse-btn 2.5s ease-in-out infinite;
+    transition: transform 0.15s;
+  }
+
+  .choco-btn:hover { transform: scale(1.08); }
+  .choco-btn:active { transform: scale(0.96); }
+
+  @keyframes pulse-btn {
+    0%, 100% { filter: drop-shadow(0 4px 16px rgba(101,58,20,0.35)); }
+    50%       { filter: drop-shadow(0 6px 28px rgba(180,90,30,0.55)); }
+  }
+
+  .choco-label {
+    text-align: center;
+    font-size: 0.78rem;
+    color: #8b4a30;
+    margin-top: -4px;
+    letter-spacing: 0.08em;
+    font-family: Georgia, serif;
+    font-style: italic;
+  }
+
+  /* ── PÁGINA 2 ── */
+  #page2 {
+    position: absolute; inset: 0;
+    background: #0a0008;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+    overflow: hidden;
+  }
+
+  #page2.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Canvas de rosas de fondo */
+  #roseCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* Flor central SVG */
+  #bigFlower {
+    position: relative;
+    z-index: 5;
+    animation: bloom 1.2s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    transform: scale(0);
+    transform-origin: center;
+    filter: drop-shadow(0 0 30px rgba(220,50,80,0.7));
+  }
+
+  @keyframes bloom {
+    0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+    60%  { transform: scale(1.12) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* == Musica == */
+  .music-bar {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(255,200,200,0.35);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    min-width: min(90vw, 320px);
+  }
+
+  .music-icon {
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .music-icon:hover { transform: scale(1.2); }
+
+  .music-info {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .music-title {
+    font-size: 0.72rem;
+    color: rgba(80,30,40,0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-style: italic;
+  }
+
+  .music-bar.on-dark .music-title { color: #f9d0d8; }
+
+  .music-progress {
+    width: 100%;
+    height: 3px;
+    background: rgba(200,100,120,0.25);
+    border-radius: 4px;
+    margin-top: 4px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .music-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #d9546e, #e8938a);
+    border-radius: 4px;
+    transition: width 1s linear;
+  }
+
+  .music-volume {
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .music-volume:hover { opacity: 1; }
+
+  input[type=file]#audioFile { display: none; }
+
+  .upload-label {
+    font-size: 11px;
+    color: rgba(120,50,70,0.8);
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: underline dotted;
+    flex-shrink: 0;
+  }
+  .music-bar.on-dark .upload-label { color: #f9b8c4; }
+
+  /* ── BACK BUTTON ── */
+  .back-btn {
+    position: fixed;
+    top: 14px; left: 14px;
+    z-index: 100;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,200,210,0.4);
+    border-radius: 30px;
+    padding: 6px 16px;
+    color: #f9d0d8;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: none;
+    font-family: Georgia, serif;
+    font-style: italic;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.3); }
+</style>
+</head>
+<body>
+
+<!-- ───── PÁGINA 1 ───── -->
+<div id="page1">
+  <!-- partículas generadas por JS -->
+
+  <div class="card">
+    <p class="card-title">Para ti, que eres mi todo…</p>
+    <p class="card-body">
+      Hay cosas en la vida que no se pueden explicar con palabras,
+      y tú eres una de ellas. <span class="heart">♥</span><br><br>
+      Desde que llegaste, el mundo se volvió más suave, los días más brillantes
+      y cada instante más valioso.<br><br>
+      Quiero que sepas que en mis pensamientos siempre hay un lugar reservado
+      para ti, para tu risa, para tu mirada que lo llena todo.<br><br>
+      Eres la persona que hace que el tiempo valga la pena,
+      que le da color a lo ordinario y magia a lo sencillo.
+      <span class="heart">♥</span><br><br>
+      Gracias por existir y por dejarme estar en tu vida.
+    </p>
+    <p class="card-signature">— Con todo mi cariño, siempre.</p>
+
+    <!-- Botón Chocolate SVG dentro de la carta -->
+    <div style="margin-top:22px; display:flex; flex-direction:column; align-items:center;">
+    <button class="choco-btn" onclick="goToPage2()" aria-label="Abrir sorpresa">
+      <svg width="140" height="80" viewBox="0 0 140 80" xmlns="http://www.w3.org/2000/svg">
+        <!-- sombra -->
+        <rect x="10" y="22" width="120" height="52" rx="14" fill="rgba(60,20,5,0.25)"/>
+        <!-- cuerpo -->
+        <rect x="6" y="8" width="128" height="56" rx="14" fill="#6b2f0e"/>
+        <!-- cara superior -->
+        <rect x="6" y="8" width="128" height="28" rx="14" fill="#8b3e14"/>
+        <rect x="6" y="28" width="128" height="8" fill="#7a3510"/>
+        <!-- cuadrícula -->
+        <line x1="48" y1="8" x2="48" y2="64" stroke="#6b2f0e" stroke-width="2"/>
+        <line x1="92" y1="8" x2="92" y2="64" stroke="#6b2f0e" stroke-width="2"/>
+        <line x1="6"  y1="36" x2="134" y2="36" stroke="#6b2f0e" stroke-width="2"/>
+        <!-- brillo -->
+        <rect x="16" y="13" width="36" height="9" rx="5" fill="rgba(255,220,180,0.22)"/>
+        <!-- corazón -->
+        <path d="M70 44 C68 40, 62 40, 62 46 C62 52 70 57 70 57 C70 57 78 52 78 46 C78 40 72 40 70 44Z"
+              fill="#d9546e" opacity="0.9"/>
+        <!-- letras -->
+        <text x="70" y="25" text-anchor="middle" font-size="11" fill="rgba(255,230,200,0.85)"
+              font-family="Georgia,serif" font-style="italic">¡Toca aquí!</text>
+      </svg>
+    </button>
+    <p class="choco-label">🍫 Una dulce sorpresa te espera</p>
+    </div>
+  </div>
+</div>
+
+<!-- ───── PÁGINA 2 ───── -->
+<div id="page2">
+  <canvas id="roseCanvas"></canvas>
+
+  <svg id="bigFlower" width="220" height="220" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="petalGrad" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ff9eb0"/>
+        <stop offset="55%" stop-color="#e03054"/>
+        <stop offset="100%" stop-color="#8b1a2e"/>
+      </radialGradient>
+      <radialGradient id="centerGrad" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#ffd6de"/>
+        <stop offset="100%" stop-color="#c0384e"/>
+      </radialGradient>
+    </defs>
+    <!-- tallo -->
+    <path d="M110 195 Q105 170 108 150" stroke="#3a7d44" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M108 172 Q92 165 86 155" stroke="#3a7d44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="83" cy="153" rx="11" ry="7" fill="#4a9e55" transform="rotate(-30 83 153)"/>
+    <path d="M109 158 Q122 150 125 140" stroke="#3a7d44" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="126" cy="138" rx="10" ry="6" fill="#4a9e55" transform="rotate(20 126 138)"/>
+
+    <!-- pétalos capa exterior -->
+    <g transform="translate(110,105)">
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-48" rx="18" ry="30" fill="url(#petalGrad)" opacity="0.85" transform="rotate(315)"/>
+    </g>
+    <!-- pétalos capa interior -->
+    <g transform="translate(110,105)">
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(22)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(67)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(112)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(157)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(202)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(247)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(292)"/>
+      <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#e03054" transform="rotate(337)"/>
+    </g>
+    <!-- centro -->
+    <circle cx="110" cy="105" r="22" fill="url(#centerGrad)"/>
+    <circle cx="110" cy="105" r="14" fill="#ffd0d8"/>
+    <!-- corazón central -->
+    <path d="M110 113 C106 107,99 107,99 113 C99 119,110 126,110 126 C110 126,121 119,121 113 C121 107,114 107,110 113Z"
+          fill="#c0384e"/>
+  </svg>
+
+  <canvas id="poemCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;"></canvas>
+</div>
+
+<!-- ───── BOTÓN VOLVER ───── -->
+<button class="back-btn" id="backBtn" onclick="goToPage1()">← Volver</button>
+
+<!-- ───── BARRA DE MÚSICA ───── -->
+<div class="music-bar" id="musicBar">
+  <span class="music-icon" id="playBtn" onclick="togglePlay()">▶️</span>
+  <div class="music-info">
+    <div class="music-title" id="songTitle">Iris - Goo Goo Dolls ♪</div>
+    <div class="music-progress" id="progressBar" onclick="seekAudio(event)">
+      <div class="music-progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+  <span class="music-volume" onclick="toggleMute()" id="volIcon">🔊</span>
+  <label class="upload-label" for="audioFile">+ Canción</label>
+  <input type="file" id="audioFile" accept="audio/*" onchange="loadSong(event)">
+</div>
+
+<audio id="audioPlayer" loop src="Goo Goo Dolls  Iris [Official Music Video] [4K Remaster].mp3" autoplay></audio>
+
+<script>
+const audio = document.getElementById('audioPlayer');
+const playBtn = document.getElementById('playBtn');
+const progressFill = document.getElementById('progressFill');
+const songTitle = document.getElementById('songTitle');
+const musicBar = document.getElementById('musicBar');
+const backBtn = document.getElementById('backBtn');
+let muted = false;
+
+/* ── Partículas página 1 ── */
+const page1 = document.getElementById('page1');
+const shapes = ['♥','✿','·','❀','˚'];
+const colors = ['#e8a0b0','#f5c6a0','#d4a8e0','#f0b8c8','#c8d8f5'];
+for(let i=0;i<28;i++){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const s = 14 + Math.random()*28;
+  p.style.cssText = `
+    width:${s}px;height:${s}px;
+    left:${Math.random()*100}%;
+    background:${colors[i%colors.length]};
+    animation-duration:${8+Math.random()*14}s;
+    animation-delay:${-Math.random()*14}s;
+    font-size:${s*0.7}px;
+    display:flex;align-items:center;justify-content:center;
+    color:rgba(180,80,100,0.55);
+    background:transparent;
+  `;
+  p.textContent = shapes[i%shapes.length];
+  page1.appendChild(p);
+}
+
+/* ── Navegación ── */
+function goToPage2(){
+  document.getElementById('page1').style.opacity='0';
+  document.getElementById('page1').style.transform='scale(0.93)';
+  setTimeout(()=>{
+    document.getElementById('page1').style.display='none';
+    document.getElementById('page2').classList.add('active');
+    backBtn.style.display='block';
+    musicBar.classList.add('on-dark');
+    startRoseCanvas();
+    startPoems();
+  },700);
+}
+
+function goToPage1(){
+  document.getElementById('page2').classList.remove('active');
+  backBtn.style.display='none';
+  musicBar.classList.remove('on-dark');
+  const p1 = document.getElementById('page1');
+  p1.style.display='flex';
+  setTimeout(()=>{
+    p1.style.opacity='1';
+    p1.style.transform='scale(1)';
+  },30);
+  stopRoseCanvas();
+}
+
+/* ── Canvas Rosas ── */
+let roseAnimId = null;
+let roses = [];
+
+function startRoseCanvas(){
+  const canvas = document.getElementById('roseCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  roses = [];
+  for(let i=0;i<18;i++){
+    roses.push(newRose(canvas, true));
+  }
+  function loop(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    roses.forEach((r,i)=>{
+      r.life += r.speed;
+      const t = r.life / r.maxLife;
+      const fade = Math.sin(t * Math.PI);
+      const sc = r.scale * (0.6 + 0.4 * Math.min(t * 5, 1));
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade) * r.maxAlpha;
+      ctx.translate(r.x, r.y);
+      ctx.rotate(r.rot + r.life * r.rotSpeed);
+      ctx.scale(sc, sc);
+      drawMiniRose(ctx, r.color);
+      ctx.restore();
+      if(r.life >= r.maxLife) roses[i] = newRose(canvas, false);
+    });
+    roseAnimId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function stopRoseCanvas(){
+  if(roseAnimId) cancelAnimationFrame(roseAnimId);
+  roseAnimId = null;
+  stopPoems();
+}
+
+/* == Poemas flotantes == */
+const POEMS = [
+  ["Eres el verso que faltaba","en el poema de mi vida."],
+  ["Contigo, incluso el silencio","tiene algo que decir."],
+  ["Te busco en cada cancion","y en todas te encuentro."],
+  ["Eres la razon por la que","creo en las casualidades."],
+  ["Mi corazon aprendio a latir","diferente desde que te conoci."],
+  ["No necesito el mundo entero,","solo necesito que estes tu."],
+  ["Eres mi lugar favorito","en este universo tan grande."],
+  ["Cada vez que pienso en ti","algo dentro de mi sonrie."],
+  ["Si el tiempo se detuviera,","elegiria este momento contigo."],
+  ["Tu eres el tipo de persona","por la que vale la pena quedarse."],
+];
+
+let poems = [];
+let poemAnimId = null;
+
+function startPoems(){
+  const canvas = document.getElementById('poemCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  poems = [];
+  for(let i=0;i<4;i++) poems.push(newPoem(canvas, true));
+
+  function poemLoop(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    poems.forEach((p,i)=>{
+      p.life += p.speed;
+      const t = p.life / p.maxLife;
+      const alpha = Math.sin(t * Math.PI) * p.maxAlpha;
+      if(alpha <= 0){ poems[i] = newPoem(canvas, false); return; }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = 'italic ' + p.size + 'px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffd0d8';
+      ctx.shadowColor = 'rgba(220,50,80,0.4)';
+      ctx.shadowBlur = 14;
+      p.lines.forEach(function(line, li){
+        ctx.fillText(line, p.x, p.y + li * (p.size * 1.6));
+      });
+      ctx.restore();
+      if(p.life >= p.maxLife) poems[i] = newPoem(canvas, false);
+    });
+    poemAnimId = requestAnimationFrame(poemLoop);
+  }
+  poemLoop();
+}
+
+function stopPoems(){
+  if(poemAnimId) cancelAnimationFrame(poemAnimId);
+  poemAnimId = null;
+}
+
+function newPoem(canvas, rand){
+  var poem = POEMS[Math.floor(Math.random()*POEMS.length)];
+  var size = 13 + Math.random()*7;
+  var margin = 80;
+  return {
+    lines: poem,
+    x: margin + Math.random()*(canvas.width - margin*2),
+    y: margin + Math.random()*(canvas.height - margin*2 - size*3),
+    size: size,
+    life: rand ? Math.random()*4 : 0,
+    maxLife: 5 + Math.random()*5,
+    speed: 0.003 + Math.random()*0.004,
+    maxAlpha: 0.5 + Math.random()*0.35,
+  };
+}
+
+function newRose(canvas, rand){
+  return {
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    scale: 0.35 + Math.random()*0.75,
+    rot: Math.random()*Math.PI*2,
+    rotSpeed: (Math.random()-0.5)*0.01,
+    life: rand ? Math.random()*2.5 : 0,
+    maxLife: 3.5 + Math.random()*3,
+    speed: 0.004 + Math.random()*0.005,
+    maxAlpha: 0.12 + Math.random()*0.22,
+    color: ['#c0283c','#e03054','#ff6080','#990030','#d9546e'][Math.floor(Math.random()*5)]
+  };
+}
+
+function drawMiniRose(ctx, color){
+  ctx.fillStyle = '#2d5a1b';
+  ctx.beginPath();
+  ctx.ellipse(0, 28, 8, 5, -0.5, 0, Math.PI*2);
+  ctx.fill();
+  const petals = 8;
+  for(let i=0;i<petals;i++){
+    ctx.save();
+    ctx.rotate((i/petals)*Math.PI*2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha *= 0.82;
+    ctx.beginPath();
+    ctx.ellipse(0, -16, 8, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = '#ff9eb0';
+  ctx.beginPath();
+  ctx.arc(0,0,9,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#ffd6de';
+  ctx.beginPath();
+  ctx.arc(0,0,5,0,Math.PI*2);
+  ctx.fill();
+}
+
+window.addEventListener('resize', ()=>{
+  const canvas = document.getElementById('roseCanvas');
+  if(canvas){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  var pc = document.getElementById('poemCanvas');
+  if(pc){ pc.width = window.innerWidth; pc.height = window.innerHeight; }
+});
+
+/* ── Música ── */
+function loadSong(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  audio.src = url;
+  songTitle.textContent = file.name.replace(/\.[^.]+$/,'');
+  audio.play();
+  playBtn.textContent = '⏸️';
+}
+
+function togglePlay(){
+  if(!audio.src){ return; }
+  if(audio.paused){ audio.play(); playBtn.textContent='⏸️'; }
+  else { audio.pause(); playBtn.textContent='▶️'; }
+}
+
+function toggleMute(){
+  muted = !muted;
+  audio.muted = muted;
+  document.getElementById('volIcon').textContent = muted ? '🔇' : '🔊';
+}
+
+function seekAudio(e){
+  if(!audio.duration) return;
+  const bar = document.getElementById('progressBar');
+  const pct = e.offsetX / bar.offsetWidth;
+  audio.currentTime = pct * audio.duration;
+}
+
+audio.addEventListener('timeupdate', ()=>{
+  if(!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration)*100;
+  progressFill.style.width = pct + '%';
+});
+</script>
+</body>
+</html>
